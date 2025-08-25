@@ -1,0 +1,573 @@
+import React, { useState } from 'react';
+import { 
+  Home, MessageCircle, Calculator, Search, MapPin, DollarSign, CreditCard, Mic, 
+  Plus, ArrowLeft, Send, Calendar, Filter, Star, Navigation, Plane, Hotel, 
+  ShoppingBag, TrendingUp, Eye, EyeOff, Settings, User, Bell, Menu, X
+} from 'lucide-react';
+
+const TravelBudgetApp = () => {
+  const [currentScreen, setCurrentScreen] = useState('home');
+  const [isRecording, setIsRecording] = useState(false);
+  const [chatMessages, setChatMessages] = useState([
+    { id: 1, text: "Hi! I'm your travel assistant. How can I help you today?", sender: 'bot' }
+  ]);
+  const [newMessage, setNewMessage] = useState('');
+  const [selectedTab, setSelectedTab] = useState('expenses');
+  const [showBalance, setShowBalance] = useState(true);
+
+  const screens = {
+    home: 'Home Dashboard',
+    chat: 'AI Assistant',
+    budget: 'Budget Tracker', 
+    compare: 'Price Comparison',
+    nearby: 'Nearby Places',
+    currency: 'Currency Converter',
+    payment: 'UPI Payment'
+  };
+
+  const sendMessage = () => {
+    if (newMessage.trim()) {
+      setChatMessages([...chatMessages, 
+        { id: chatMessages.length + 1, text: newMessage, sender: 'user' },
+        { id: chatMessages.length + 2, text: "I can help you with that! Let me find the best options for your budget.", sender: 'bot' }
+      ]);
+      setNewMessage('');
+    }
+  };
+
+  const HomeScreen = () => (
+    <div className="p-4 space-y-6">
+      {/* Header */}
+      <div className="flex justify-between items-center">
+        <div>
+          <h1 className="text-2xl font-bold text-gray-800">Good morning, Alex!</h1>
+          <p className="text-gray-600">Ready for your next adventure?</p>
+        </div>
+        <div className="flex space-x-2">
+          <Bell className="h-6 w-6 text-gray-600" />
+          <User className="h-6 w-6 text-gray-600" />
+        </div>
+      </div>
+
+      {/* Quick Stats */}
+      <div className="grid grid-cols-2 gap-4">
+        <div className="bg-gradient-to-r from-blue-500 to-blue-600 rounded-xl p-4 text-white">
+          <div className="flex justify-between items-start">
+            <div>
+              <p className="text-blue-100 text-sm">Monthly Budget</p>
+              <div className="flex items-center space-x-2">
+                <p className="text-2xl font-bold">₹{showBalance ? '25,000' : '****'}</p>
+                <button onClick={() => setShowBalance(!showBalance)}>
+                  {showBalance ? <Eye className="h-4 w-4" /> : <EyeOff className="h-4 w-4" />}
+                </button>
+              </div>
+              <p className="text-blue-100 text-xs">₹8,250 remaining</p>
+            </div>
+            <DollarSign className="h-8 w-8 text-blue-200" />
+          </div>
+        </div>
+        
+        <div className="bg-gradient-to-r from-green-500 to-green-600 rounded-xl p-4 text-white">
+          <div className="flex justify-between items-start">
+            <div>
+              <p className="text-green-100 text-sm">This Month</p>
+              <p className="text-2xl font-bold">₹16,750</p>
+              <p className="text-green-100 text-xs">67% spent</p>
+            </div>
+            <TrendingUp className="h-8 w-8 text-green-200" />
+          </div>
+        </div>
+      </div>
+
+      {/* Quick Actions */}
+      <div>
+        <h2 className="text-lg font-semibold mb-3">Quick Actions</h2>
+        <div className="grid grid-cols-4 gap-3">
+          <button 
+            onClick={() => setCurrentScreen('chat')}
+            className="bg-purple-100 p-3 rounded-xl flex flex-col items-center space-y-2"
+          >
+            <MessageCircle className="h-6 w-6 text-purple-600" />
+            <span className="text-xs text-purple-600 font-medium">Ask AI</span>
+          </button>
+          <button 
+            onClick={() => setCurrentScreen('compare')}
+            className="bg-orange-100 p-3 rounded-xl flex flex-col items-center space-y-2"
+          >
+            <Search className="h-6 w-6 text-orange-600" />
+            <span className="text-xs text-orange-600 font-medium">Compare</span>
+          </button>
+          <button 
+            onClick={() => setCurrentScreen('nearby')}
+            className="bg-pink-100 p-3 rounded-xl flex flex-col items-center space-y-2"
+          >
+            <MapPin className="h-6 w-6 text-pink-600" />
+            <span className="text-xs text-pink-600 font-medium">Nearby</span>
+          </button>
+          <button 
+            onClick={() => setCurrentScreen('payment')}
+            className="bg-blue-100 p-3 rounded-xl flex flex-col items-center space-y-2"
+          >
+            <CreditCard className="h-6 w-6 text-blue-600" />
+            <span className="text-xs text-blue-600 font-medium">Pay</span>
+          </button>
+        </div>
+      </div>
+
+      {/* Recent Expenses */}
+      <div>
+        <div className="flex justify-between items-center mb-3">
+          <h2 className="text-lg font-semibold">Recent Expenses</h2>
+          <button 
+            onClick={() => setCurrentScreen('budget')}
+            className="text-blue-600 text-sm font-medium"
+          >
+            View All
+          </button>
+        </div>
+        <div className="space-y-3">
+          {[
+            { name: 'Starbucks Coffee', amount: '₹450', category: 'Food', time: '2h ago' },
+            { name: 'Uber Ride', amount: '₹180', category: 'Transport', time: '5h ago' },
+            { name: 'Movie Tickets', amount: '₹600', category: 'Entertainment', time: '1d ago' }
+          ].map((expense, idx) => (
+            <div key={idx} className="flex justify-between items-center p-3 bg-gray-50 rounded-lg">
+              <div>
+                <p className="font-medium text-gray-800">{expense.name}</p>
+                <p className="text-sm text-gray-500">{expense.category} • {expense.time}</p>
+              </div>
+              <p className="font-bold text-gray-800">{expense.amount}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+
+  const ChatScreen = () => (
+    <div className="flex flex-col h-full">
+      {/* Header */}
+      <div className="flex items-center p-4 border-b bg-white">
+        <button onClick={() => setCurrentScreen('home')}>
+          <ArrowLeft className="h-6 w-6 text-gray-600" />
+        </button>
+        <div className="ml-3 flex-1">
+          <h1 className="text-lg font-semibold">AI Travel Assistant</h1>
+          <p className="text-sm text-gray-500">Always here to help</p>
+        </div>
+        <div className="w-3 h-3 bg-green-400 rounded-full"></div>
+      </div>
+
+      {/* Messages */}
+      <div className="flex-1 p-4 space-y-4 overflow-y-auto">
+        {chatMessages.map(message => (
+          <div key={message.id} className={`flex ${message.sender === 'user' ? 'justify-end' : 'justify-start'}`}>
+            <div className={`max-w-xs lg:max-w-md px-4 py-2 rounded-lg ${
+              message.sender === 'user' 
+                ? 'bg-blue-500 text-white' 
+                : 'bg-gray-100 text-gray-800'
+            }`}>
+              <p className="text-sm">{message.text}</p>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {/* Input */}
+      <div className="p-4 border-t bg-white">
+        <div className="flex items-center space-x-3">
+          <div className="flex-1 relative">
+            <input
+              type="text"
+              value={newMessage}
+              onChange={(e) => setNewMessage(e.target.value)}
+              placeholder="Ask about trips, budgets, or prices..."
+              className="w-full p-3 pr-12 border rounded-full focus:outline-none focus:ring-2 focus:ring-blue-500"
+              onKeyPress={(e) => e.key === 'Enter' && sendMessage()}
+            />
+            <button 
+              onClick={() => setIsRecording(!isRecording)}
+              className={`absolute right-3 top-3 ${isRecording ? 'text-red-500' : 'text-gray-400'}`}
+            >
+              <Mic className="h-5 w-5" />
+            </button>
+          </div>
+          <button 
+            onClick={sendMessage}
+            className="bg-blue-500 text-white p-3 rounded-full hover:bg-blue-600"
+          >
+            <Send className="h-5 w-5" />
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+
+  const BudgetScreen = () => (
+    <div className="p-4">
+      {/* Header */}
+      <div className="flex items-center justify-between mb-6">
+        <button onClick={() => setCurrentScreen('home')}>
+          <ArrowLeft className="h-6 w-6 text-gray-600" />
+        </button>
+        <h1 className="text-xl font-semibold">Budget Tracker</h1>
+        <Plus className="h-6 w-6 text-blue-600" />
+      </div>
+
+      {/* Budget Overview */}
+      <div className="bg-gradient-to-r from-purple-500 to-pink-500 rounded-xl p-6 text-white mb-6">
+        <h2 className="text-lg mb-2">Monthly Budget</h2>
+        <p className="text-3xl font-bold mb-2">₹25,000</p>
+        <div className="flex justify-between text-sm">
+          <span>Spent: ₹16,750</span>
+          <span>Remaining: ₹8,250</span>
+        </div>
+        <div className="w-full bg-white/20 rounded-full h-2 mt-3">
+          <div className="bg-white h-2 rounded-full" style={{width: '67%'}}></div>
+        </div>
+      </div>
+
+      {/* Category Breakdown */}
+      <div>
+        <h3 className="text-lg font-semibold mb-4">Category Breakdown</h3>
+        <div className="space-y-3">
+          {[
+            { name: 'Food & Dining', spent: '₹6,500', budget: '₹8,000', color: 'bg-red-500', percentage: 81 },
+            { name: 'Transportation', spent: '₹4,200', budget: '₹5,000', color: 'bg-blue-500', percentage: 84 },
+            { name: 'Entertainment', spent: '₹3,050', budget: '₹4,000', color: 'bg-green-500', percentage: 76 },
+            { name: 'Shopping', spent: '₹3,000', budget: '₹6,000', color: 'bg-yellow-500', percentage: 50 }
+          ].map((category, idx) => (
+            <div key={idx} className="bg-white p-4 rounded-lg shadow-sm border">
+              <div className="flex justify-between items-center mb-2">
+                <span className="font-medium">{category.name}</span>
+                <span className="text-sm text-gray-500">{category.spent} / {category.budget}</span>
+              </div>
+              <div className="w-full bg-gray-200 rounded-full h-2">
+                <div className={`${category.color} h-2 rounded-full`} style={{width: `${category.percentage}%`}}></div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+
+  const CompareScreen = () => (
+    <div className="p-4">
+      {/* Header */}
+      <div className="flex items-center justify-between mb-6">
+        <button onClick={() => setCurrentScreen('home')}>
+          <ArrowLeft className="h-6 w-6 text-gray-600" />
+        </button>
+        <h1 className="text-xl font-semibold">Price Comparison</h1>
+        <Filter className="h-6 w-6 text-gray-600" />
+      </div>
+
+      {/* Search Bar */}
+      <div className="relative mb-6">
+        <input
+          type="text"
+          placeholder="Search flights, hotels, products..."
+          className="w-full p-4 pr-12 border rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500"
+        />
+        <button className="absolute right-4 top-4">
+          <Mic className="h-5 w-5 text-gray-400" />
+        </button>
+      </div>
+
+      {/* Quick Categories */}
+      <div className="grid grid-cols-4 gap-3 mb-6">
+        <button className="bg-blue-100 p-3 rounded-xl flex flex-col items-center space-y-2">
+          <Plane className="h-6 w-6 text-blue-600" />
+          <span className="text-xs text-blue-600">Flights</span>
+        </button>
+        <button className="bg-green-100 p-3 rounded-xl flex flex-col items-center space-y-2">
+          <Hotel className="h-6 w-6 text-green-600" />
+          <span className="text-xs text-green-600">Hotels</span>
+        </button>
+        <button className="bg-purple-100 p-3 rounded-xl flex flex-col items-center space-y-2">
+          <ShoppingBag className="h-6 w-6 text-purple-600" />
+          <span className="text-xs text-purple-600">Shopping</span>
+        </button>
+        <button className="bg-orange-100 p-3 rounded-xl flex flex-col items-center space-y-2">
+          <Calendar className="h-6 w-6 text-orange-600" />
+          <span className="text-xs text-orange-600">Packages</span>
+        </button>
+      </div>
+
+      {/* Recent Searches */}
+      <div>
+        <h3 className="text-lg font-semibold mb-4">Recent Searches</h3>
+        <div className="space-y-3">
+          {[
+            { item: 'Delhi to Mumbai Flights', date: 'Dec 15-20', bestPrice: '₹4,850' },
+            { item: 'iPhone 15 Pro', platform: 'Multiple stores', bestPrice: '₹1,34,900' },
+            { item: 'Goa Hotels', date: 'Jan 5-8', bestPrice: '₹2,400/night' }
+          ].map((search, idx) => (
+            <div key={idx} className="bg-white p-4 rounded-lg shadow-sm border">
+              <div className="flex justify-between items-start">
+                <div>
+                  <p className="font-medium text-gray-800">{search.item}</p>
+                  <p className="text-sm text-gray-500">{search.date || search.platform}</p>
+                </div>
+                <div className="text-right">
+                  <p className="font-bold text-green-600">{search.bestPrice}</p>
+                  <p className="text-xs text-gray-500">Best price</p>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+
+  const NearbyScreen = () => (
+    <div className="p-4">
+      {/* Header */}
+      <div className="flex items-center justify-between mb-6">
+        <button onClick={() => setCurrentScreen('home')}>
+          <ArrowLeft className="h-6 w-6 text-gray-600" />
+        </button>
+        <h1 className="text-xl font-semibold">Nearby Places</h1>
+        <Navigation className="h-6 w-6 text-blue-600" />
+      </div>
+
+      {/* Location */}
+      <div className="flex items-center space-x-2 mb-6 p-3 bg-blue-50 rounded-lg">
+        <MapPin className="h-5 w-5 text-blue-600" />
+        <span className="text-blue-800 font-medium">Current Location: Connaught Place, Delhi</span>
+      </div>
+
+      {/* Categories */}
+      <div className="grid grid-cols-3 gap-3 mb-6">
+        <button className="bg-red-100 p-3 rounded-lg text-center">
+          <span className="text-red-600 font-medium">Restaurants</span>
+        </button>
+        <button className="bg-green-100 p-3 rounded-lg text-center">
+          <span className="text-green-600 font-medium">Shopping</span>
+        </button>
+        <button className="bg-purple-100 p-3 rounded-lg text-center">
+          <span className="text-purple-600 font-medium">Tourism</span>
+        </button>
+      </div>
+
+      {/* Nearby Places */}
+      <div className="space-y-4">
+        {[
+          { name: 'The Imperial Hotel', type: 'Hotel', distance: '0.5 km', budget: '₹8,000-12,000', rating: 4.5 },
+          { name: 'Connaught Place Market', type: 'Shopping', distance: '0.2 km', budget: '₹500-2,000', rating: 4.2 },
+          { name: 'India Gate', type: 'Tourist Spot', distance: '3.2 km', budget: 'Free entry', rating: 4.8 },
+          { name: 'Karim\'s Restaurant', type: 'Restaurant', distance: '1.1 km', budget: '₹400-800', rating: 4.6 }
+        ].map((place, idx) => (
+          <div key={idx} className="bg-white p-4 rounded-lg shadow-sm border">
+            <div className="flex justify-between items-start mb-2">
+              <div>
+                <h3 className="font-semibold text-gray-800">{place.name}</h3>
+                <p className="text-sm text-gray-500">{place.type} • {place.distance}</p>
+              </div>
+              <div className="flex items-center space-x-1">
+                <Star className="h-4 w-4 text-yellow-500 fill-current" />
+                <span className="text-sm font-medium">{place.rating}</span>
+              </div>
+            </div>
+            <div className="flex justify-between items-center">
+              <span className="text-green-600 font-medium">{place.budget}</span>
+              <button className="bg-blue-500 text-white px-4 py-2 rounded-lg text-sm">
+                Get Directions
+              </button>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+
+  const CurrencyScreen = () => (
+    <div className="p-4">
+      {/* Header */}
+      <div className="flex items-center justify-between mb-6">
+        <button onClick={() => setCurrentScreen('home')}>
+          <ArrowLeft className="h-6 w-6 text-gray-600" />
+        </button>
+        <h1 className="text-xl font-semibold">Currency Converter</h1>
+        <Settings className="h-6 w-6 text-gray-600" />
+      </div>
+
+      {/* Converter */}
+      <div className="bg-gradient-to-r from-green-500 to-blue-500 rounded-xl p-6 text-white mb-6">
+        <div className="space-y-4">
+          <div>
+            <label className="block text-sm mb-2">From</label>
+            <div className="flex space-x-3">
+              <select className="bg-white/20 text-white p-3 rounded-lg flex-1">
+                <option>INR - Indian Rupee</option>
+              </select>
+              <input 
+                type="number" 
+                placeholder="1000"
+                className="bg-white/20 text-white placeholder-white/70 p-3 rounded-lg w-32"
+              />
+            </div>
+          </div>
+          
+          <div className="text-center">
+            <div className="bg-white/20 rounded-full w-10 h-10 flex items-center justify-center mx-auto">
+              ↕
+            </div>
+          </div>
+
+          <div>
+            <label className="block text-sm mb-2">To</label>
+            <div className="flex space-x-3">
+              <select className="bg-white/20 text-white p-3 rounded-lg flex-1">
+                <option>USD - US Dollar</option>
+              </select>
+              <input 
+                type="number" 
+                placeholder="12.05"
+                className="bg-white/20 text-white placeholder-white/70 p-3 rounded-lg w-32"
+                readOnly
+              />
+            </div>
+          </div>
+        </div>
+        
+        <p className="text-center mt-4 text-white/80 text-sm">
+          1 INR = 0.01205 USD • Updated 5 min ago
+        </p>
+      </div>
+
+      {/* Quick Conversions */}
+      <div>
+        <h3 className="text-lg font-semibold mb-4">Popular Conversions</h3>
+        <div className="grid grid-cols-2 gap-3">
+          {[
+            { from: 'INR', to: 'USD', rate: '0.012' },
+            { from: 'INR', to: 'EUR', rate: '0.011' },
+            { from: 'INR', to: 'GBP', rate: '0.0095' },
+            { from: 'INR', to: 'AED', rate: '0.044' }
+          ].map((conversion, idx) => (
+            <div key={idx} className="bg-white p-4 rounded-lg shadow-sm border text-center">
+              <p className="font-medium">{conversion.from} → {conversion.to}</p>
+              <p className="text-2xl font-bold text-blue-600">{conversion.rate}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+
+  const PaymentScreen = () => (
+    <div className="p-4">
+      {/* Header */}
+      <div className="flex items-center justify-between mb-6">
+        <button onClick={() => setCurrentScreen('home')}>
+          <ArrowLeft className="h-6 w-6 text-gray-600" />
+        </button>
+        <h1 className="text-xl font-semibold">UPI Payment</h1>
+        <div className="w-6"></div>
+      </div>
+
+      {/* Payment Amount */}
+      <div className="bg-gradient-to-r from-purple-500 to-pink-500 rounded-xl p-6 text-white mb-6 text-center">
+        <p className="text-lg mb-2">Enter Amount</p>
+        <p className="text-4xl font-bold mb-2">₹0</p>
+        <p className="text-purple-100">Tap to enter amount</p>
+      </div>
+
+      {/* Quick Actions */}
+      <div className="grid grid-cols-4 gap-3 mb-6">
+        {['₹100', '₹500', '₹1000', '₹2000'].map((amount, idx) => (
+          <button key={idx} className="bg-gray-100 p-3 rounded-lg text-center font-medium">
+            {amount}
+          </button>
+        ))}
+      </div>
+
+      {/* Payment Options */}
+      <div className="space-y-3 mb-6">
+        <button className="w-full bg-blue-600 text-white p-4 rounded-xl flex items-center justify-center space-x-2">
+          <span className="font-medium">Pay with UPI</span>
+        </button>
+        <button className="w-full border border-gray-300 p-4 rounded-xl flex items-center justify-center space-x-2">
+          <span className="font-medium">Scan QR Code</span>
+        </button>
+      </div>
+
+      {/* Recent Transactions */}
+      <div>
+        <h3 className="text-lg font-semibold mb-4">Recent Payments</h3>
+        <div className="space-y-3">
+          {[
+            { to: 'Starbucks Coffee', amount: '₹450', time: '2h ago', status: 'Success' },
+            { to: 'Uber Driver', amount: '₹180', time: '5h ago', status: 'Success' },
+            { to: 'Movie Tickets', amount: '₹600', time: '1d ago', status: 'Success' }
+          ].map((payment, idx) => (
+            <div key={idx} className="flex justify-between items-center p-3 bg-gray-50 rounded-lg">
+              <div>
+                <p className="font-medium text-gray-800">{payment.to}</p>
+                <p className="text-sm text-gray-500">{payment.time} • {payment.status}</p>
+              </div>
+              <p className="font-bold text-gray-800">-{payment.amount}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+
+  const renderScreen = () => {
+    switch(currentScreen) {
+      case 'home': return <HomeScreen />;
+      case 'chat': return <ChatScreen />;
+      case 'budget': return <BudgetScreen />;
+      case 'compare': return <CompareScreen />;
+      case 'nearby': return <NearbyScreen />;
+      case 'currency': return <CurrencyScreen />;
+      case 'payment': return <PaymentScreen />;
+      default: return <HomeScreen />;
+    }
+  };
+
+  return (
+    <div className="max-w-md mx-auto bg-gray-50 min-h-screen flex flex-col">
+      {/* Status Bar */}
+      <div className="bg-white px-4 py-2 flex justify-between items-center text-sm">
+        <span>9:41 AM</span>
+        <span>●●●●● ⚡ 100%</span>
+      </div>
+
+      {/* Screen Content */}
+      <div className="flex-1 overflow-y-auto">
+        {renderScreen()}
+      </div>
+
+      {/* Bottom Navigation */}
+      <div className="bg-white border-t px-4 py-2">
+        <div className="flex justify-around">
+          {[
+            { key: 'home', icon: Home, label: 'Home' },
+            { key: 'chat', icon: MessageCircle, label: 'AI Chat' },
+            { key: 'budget', icon: Calculator, label: 'Budget' },
+            { key: 'compare', icon: Search, label: 'Compare' },
+            { key: 'nearby', icon: MapPin, label: 'Nearby' }
+          ].map(({ key, icon: Icon, label }) => (
+            <button
+              key={key}
+              onClick={() => setCurrentScreen(key)}
+              className={`flex flex-col items-center py-2 px-3 ${
+                currentScreen === key ? 'text-blue-600' : 'text-gray-500'
+              }`}
+            >
+              <Icon className="h-5 w-5" />
+              <span className="text-xs mt-1">{label}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default TravelBudgetApp;
